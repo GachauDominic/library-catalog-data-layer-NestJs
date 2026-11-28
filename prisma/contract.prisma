@@ -25,6 +25,7 @@ namespace public {
     createdAt   DateTime(storage: timestamp)  @default(now()) @onCreate(now())
     updatedAt   DateTime(storage: timestamp)  @onCreate(now()) @onUpdate(now())
     reviews     Review[]
+    borrowRequests BorrowRequest[]
     genre       Genre                         @relation(fields: [genreId], references: [id], onDelete: Restrict, onUpdate: Cascade)
 
     @@unique([isbn], map: "Book_isbn_key")
@@ -41,6 +42,8 @@ namespace public {
     createdAt    DateTime(storage: timestamp) @default(now()) @onCreate(now())
     updatedAt    DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now())
     reviews      Review[]
+    borrowRequests BorrowRequest[]
+    bookings      Booking[]
 
     @@unique([email], map: "User_email_key")
   }
@@ -60,8 +63,61 @@ namespace public {
     @@index([userId], map: "Review_userId_idx")
   }
 
+  model BorrowRequest {
+    id         String                       @id @onCreate(uuid())
+    userId     String
+    bookId     String
+    status     pg.enum(BorrowStatus)        @default("PENDING")
+    requestedAt DateTime(storage: timestamp) @default(now()) @onCreate(now())
+    dueDate    DateTime(storage: timestamp)?
+    returnedAt DateTime(storage: timestamp)?
+    fineAmount Float                        @default(0)
+    user       User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    book       Book                         @relation(fields: [bookId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+    @@index([userId], map: "BorrowRequest_userId_idx")
+    @@index([bookId], map: "BorrowRequest_bookId_idx")
+    @@index([status], map: "BorrowRequest_status_idx")
+  }
+
+  model Space {
+    id        String                       @id @onCreate(uuid())
+    name      String
+    capacity  Int                          @default(1)
+    bookings  Booking[]
+    createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now())
+  }
+
+  model Booking {
+    id        String                       @id @onCreate(uuid())
+    userId    String
+    spaceId   String
+    startsAt  DateTime(storage: timestamp)
+    endsAt    DateTime(storage: timestamp)
+    status    pg.enum(BookingStatus)       @default("CONFIRMED")
+    createdAt DateTime(storage: timestamp) @default(now()) @onCreate(now())
+    user      User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+    space     Space                        @relation(fields: [spaceId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+    @@index([spaceId, startsAt, endsAt], map: "Booking_spaceId_startsAt_endsAt_idx")
+    @@index([userId], map: "Booking_userId_idx")
+  }
+
   native_enum Role {
     PATRON = "PATRON"
     LIBRARIAN = "LIBRARIAN"
+  }
+
+  native_enum BorrowStatus {
+    PENDING = "PENDING"
+    APPROVED = "APPROVED"
+    REJECTED = "REJECTED"
+    BORROWED = "BORROWED"
+    RETURNED = "RETURNED"
+  }
+
+  native_enum BookingStatus {
+    CONFIRMED = "CONFIRMED"
+    CANCELLED = "CANCELLED"
   }
 }

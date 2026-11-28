@@ -23,9 +23,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'a87d6223ab7de92bd13228422995f4e870bdd2ebaa730fcc0270607f76d5d615'>;
+  StorageHashBase<'e868a27094a2546dde5884751e8090ba021d210db922754b9322814ba46caee2'>;
 export type ExecutionHash =
-  ExecutionHashBase<'a8a30a7e286c71144dc498f166c15b738f3e0409ec1e2e82aa6088837bd653e1'>;
+  ExecutionHashBase<'4e29d3780ec021c53c597c4dbbaed516495efe0cea36972246ef981ea496a700'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -278,6 +278,18 @@ type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 type FieldTypeOverrides = {
   readonly public: {
     readonly models: {
+      readonly Booking: {
+        readonly status: {
+          readonly output: 'CONFIRMED' | 'CANCELLED';
+          readonly input: 'CONFIRMED' | 'CANCELLED';
+        };
+      };
+      readonly BorrowRequest: {
+        readonly status: {
+          readonly output: 'PENDING' | 'APPROVED' | 'REJECTED' | 'BORROWED' | 'RETURNED';
+          readonly input: 'PENDING' | 'APPROVED' | 'REJECTED' | 'BORROWED' | 'RETURNED';
+        };
+      };
       readonly User: {
         readonly role: {
           readonly output: 'PATRON' | 'LIBRARIAN';
@@ -305,6 +317,18 @@ export type FieldInputTypes = FieldTypesFromDomain<
 >;
 type ColumnTypeOverrides = {
   readonly public: {
+    readonly Booking: {
+      readonly status: {
+        readonly output: 'CONFIRMED' | 'CANCELLED';
+        readonly input: 'CONFIRMED' | 'CANCELLED';
+      };
+    };
+    readonly BorrowRequest: {
+      readonly status: {
+        readonly output: 'PENDING' | 'APPROVED' | 'REJECTED' | 'BORROWED' | 'RETURNED';
+        readonly input: 'PENDING' | 'APPROVED' | 'REJECTED' | 'BORROWED' | 'RETURNED';
+      };
+    };
     readonly User: {
       readonly role: {
         readonly output: 'PATRON' | 'LIBRARIAN';
@@ -341,9 +365,35 @@ export namespace Models {
     title: FieldOutputTypes['public']['Book']['title'];
     totalCopies: FieldOutputTypes['public']['Book']['totalCopies'];
     updatedAt: FieldOutputTypes['public']['Book']['updatedAt'];
+    borrowRequests: public_BorrowRequest[];
     genre: public_Genre;
     reviews: public_Review[];
-    readonly [RelationKeys]?: 'genre' | 'reviews';
+    readonly [RelationKeys]?: 'borrowRequests' | 'genre' | 'reviews';
+  };
+  export type public_Booking = {
+    createdAt: FieldOutputTypes['public']['Booking']['createdAt'];
+    endsAt: FieldOutputTypes['public']['Booking']['endsAt'];
+    id: FieldOutputTypes['public']['Booking']['id'];
+    spaceId: FieldOutputTypes['public']['Booking']['spaceId'];
+    startsAt: FieldOutputTypes['public']['Booking']['startsAt'];
+    status: FieldOutputTypes['public']['Booking']['status'];
+    userId: FieldOutputTypes['public']['Booking']['userId'];
+    space: public_Space;
+    user: public_User;
+    readonly [RelationKeys]?: 'space' | 'user';
+  };
+  export type public_BorrowRequest = {
+    bookId: FieldOutputTypes['public']['BorrowRequest']['bookId'];
+    dueDate: FieldOutputTypes['public']['BorrowRequest']['dueDate'];
+    fineAmount: FieldOutputTypes['public']['BorrowRequest']['fineAmount'];
+    id: FieldOutputTypes['public']['BorrowRequest']['id'];
+    requestedAt: FieldOutputTypes['public']['BorrowRequest']['requestedAt'];
+    returnedAt: FieldOutputTypes['public']['BorrowRequest']['returnedAt'];
+    status: FieldOutputTypes['public']['BorrowRequest']['status'];
+    userId: FieldOutputTypes['public']['BorrowRequest']['userId'];
+    book: public_Book;
+    user: public_User;
+    readonly [RelationKeys]?: 'book' | 'user';
   };
   export type public_Genre = {
     createdAt: FieldOutputTypes['public']['Genre']['createdAt'];
@@ -365,6 +415,14 @@ export namespace Models {
     user: public_User;
     readonly [RelationKeys]?: 'book' | 'user';
   };
+  export type public_Space = {
+    capacity: FieldOutputTypes['public']['Space']['capacity'];
+    createdAt: FieldOutputTypes['public']['Space']['createdAt'];
+    id: FieldOutputTypes['public']['Space']['id'];
+    name: FieldOutputTypes['public']['Space']['name'];
+    bookings: public_Booking[];
+    readonly [RelationKeys]?: 'bookings';
+  };
   export type public_User = {
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     email: FieldOutputTypes['public']['User']['email'];
@@ -373,16 +431,21 @@ export namespace Models {
     passwordHash: FieldOutputTypes['public']['User']['passwordHash'];
     role: FieldOutputTypes['public']['User']['role'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
+    bookings: public_Booking[];
+    borrowRequests: public_BorrowRequest[];
     reviews: public_Review[];
-    readonly [RelationKeys]?: 'reviews';
+    readonly [RelationKeys]?: 'bookings' | 'borrowRequests' | 'reviews';
   };
 }
 
 export declare const models: {
   public: {
     Book: Models.public_Book;
+    Booking: Models.public_Booking;
+    BorrowRequest: Models.public_BorrowRequest;
     Genre: Models.public_Genre;
     Review: Models.public_Review;
+    Space: Models.public_Space;
     User: Models.public_User;
   };
 };
@@ -508,6 +571,217 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Genre';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly Booking: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly endsAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly spaceId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly startsAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/enum@1', 'CONFIRMED'>;
+                  };
+                  readonly typeParams: { readonly typeName: 'BookingStatus' };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Booking_spaceId_idx_bb21015f';
+                  readonly prefix: 'Booking_spaceId_idx';
+                  readonly columns: readonly ['spaceId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Booking_spaceId_startsAt_endsAt_idx';
+                  readonly columns: readonly ['spaceId', 'startsAt', 'endsAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Booking_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Booking';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Booking';
+                    readonly columns: readonly ['spaceId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Space';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly BorrowRequest: {
+              columns: {
+                readonly bookId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly dueDate: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly fineAmount: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/float8@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly requestedAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly returnedAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/enum';
+                  readonly codecId: 'pg/enum@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/enum@1', 'PENDING'>;
+                  };
+                  readonly typeParams: { readonly typeName: 'BorrowStatus' };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'BorrowRequest_bookId_idx';
+                  readonly columns: readonly ['bookId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'BorrowRequest_status_idx';
+                  readonly columns: readonly ['status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'BorrowRequest_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'BorrowRequest';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'BorrowRequest';
+                    readonly columns: readonly ['bookId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Book';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -639,6 +913,44 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly Space: {
+              columns: {
+                readonly capacity: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>;
+                  };
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamp';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
             readonly User: {
               columns: {
                 readonly createdAt: {
@@ -701,6 +1013,14 @@ type ContractBase = Omit<
             };
           };
           readonly valueSet: {
+            readonly BookingStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['CONFIRMED', 'CANCELLED'];
+            };
+            readonly BorrowStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PENDING', 'APPROVED', 'REJECTED', 'BORROWED', 'RETURNED'];
+            };
             readonly Role: {
               readonly kind: 'valueSet';
               readonly values: readonly ['PATRON', 'LIBRARIAN'];
@@ -717,8 +1037,14 @@ type ContractBase = Omit<
   readonly targetFamily: 'sql';
   readonly roots: {
     readonly Book: { readonly namespace: 'public' & NamespaceId; readonly model: 'Book' };
+    readonly Booking: { readonly namespace: 'public' & NamespaceId; readonly model: 'Booking' };
+    readonly BorrowRequest: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'BorrowRequest';
+    };
     readonly Genre: { readonly namespace: 'public' & NamespaceId; readonly model: 'Genre' };
     readonly Review: { readonly namespace: 'public' & NamespaceId; readonly model: 'Review' };
+    readonly Space: { readonly namespace: 'public' & NamespaceId; readonly model: 'Space' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
   };
   readonly domain: {
@@ -785,6 +1111,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly borrowRequests: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'BorrowRequest';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['bookId'];
+                };
+              };
               readonly genre: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -824,6 +1161,176 @@ type ContractBase = Omit<
                 readonly title: { readonly column: 'title' };
                 readonly totalCopies: { readonly column: 'totalCopies' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly Booking: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly endsAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly spaceId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly startsAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'BookingStatus' };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly space: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Space';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['spaceId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Booking';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly endsAt: { readonly column: 'endsAt' };
+                readonly id: { readonly column: 'id' };
+                readonly spaceId: { readonly column: 'spaceId' };
+                readonly startsAt: { readonly column: 'startsAt' };
+                readonly status: { readonly column: 'status' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly BorrowRequest: {
+            readonly fields: {
+              readonly bookId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly dueDate: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly fineAmount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly requestedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly returnedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/enum@1';
+                  readonly typeParams: { readonly typeName: 'BorrowStatus' };
+                };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly book: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Book' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['bookId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'BorrowRequest';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly bookId: { readonly column: 'bookId' };
+                readonly dueDate: { readonly column: 'dueDate' };
+                readonly fineAmount: { readonly column: 'fineAmount' };
+                readonly id: { readonly column: 'id' };
+                readonly requestedAt: { readonly column: 'requestedAt' };
+                readonly returnedAt: { readonly column: 'returnedAt' };
+                readonly status: { readonly column: 'status' };
+                readonly userId: { readonly column: 'userId' };
               };
             };
           };
@@ -948,6 +1455,53 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Space: {
+            readonly fields: {
+              readonly capacity: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamp-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly bookings: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Booking';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['spaceId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Space';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly capacity: { readonly column: 'capacity' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly id: { readonly column: 'id' };
+                readonly name: { readonly column: 'name' };
+              };
+            };
+          };
           readonly User: {
             readonly fields: {
               readonly createdAt: {
@@ -992,6 +1546,28 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly bookings: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Booking';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
+              readonly borrowRequests: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'BorrowRequest';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly reviews: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1099,6 +1675,46 @@ type ContractBase = Omit<
             readonly params: { readonly precision: 3 };
           };
           readonly ref: {
+            readonly entry: 'Booking';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'Booking';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'BorrowRequest';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'BorrowRequest';
+            readonly field: 'requestedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
             readonly entry: 'Genre';
             readonly field: 'createdAt';
             readonly namespace: 'public';
@@ -1163,6 +1779,26 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'Review';
             readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'Space';
+            readonly field: 'createdAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'Space';
+            readonly field: 'id';
             readonly namespace: 'public';
           };
         },
