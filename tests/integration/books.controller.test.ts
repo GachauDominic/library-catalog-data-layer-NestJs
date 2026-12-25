@@ -30,7 +30,10 @@ class AllowGuard implements CanActivate {
 
 @Module({
   controllers: [BooksController],
-  providers: [{ provide: BooksService, useValue: booksServiceMock }, AllowGuard],
+  providers: [
+    { provide: BooksService, useValue: booksServiceMock },
+    AllowGuard,
+  ],
 })
 class BooksControllerTestModule {}
 
@@ -41,7 +44,10 @@ describe("BooksController (integration)", () => {
     author: "Ursula K. Le Guin",
     genreId: "c4ea5f8d-43b2-4c6a-8c92-991dce8df25a",
     totalCopies: 3,
-    genre: { id: "c4ea5f8d-43b2-4c6a-8c92-991dce8df25a", name: "Science Fiction" },
+    genre: {
+      id: "c4ea5f8d-43b2-4c6a-8c92-991dce8df25a",
+      name: "Science Fiction",
+    },
   };
   let app: INestApplication;
 
@@ -53,7 +59,9 @@ describe("BooksController (integration)", () => {
     ]) {
       Reflect.defineMetadata(GUARDS_METADATA, [AllowGuard], handler);
     }
-    app = await NestFactory.create(BooksControllerTestModule, { logger: false });
+    app = await NestFactory.create(BooksControllerTestModule, {
+      logger: false,
+    });
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,
@@ -126,10 +134,38 @@ describe("BooksController (integration)", () => {
   });
 
   it.each([
-    ["empty title", { title: "", author: book.author, genreId: book.genreId, totalCopies: 1 }],
-    ["invalid genre UUID", { title: book.title, author: book.author, genreId: "bad-id", totalCopies: 1 }],
-    ["non-positive copy count", { title: book.title, author: book.author, genreId: book.genreId, totalCopies: 0 }],
-    ["unknown property", { title: book.title, author: book.author, genreId: book.genreId, totalCopies: 1, extra: true }],
+    [
+      "empty title",
+      { title: "", author: book.author, genreId: book.genreId, totalCopies: 1 },
+    ],
+    [
+      "invalid genre UUID",
+      {
+        title: book.title,
+        author: book.author,
+        genreId: "bad-id",
+        totalCopies: 1,
+      },
+    ],
+    [
+      "non-positive copy count",
+      {
+        title: book.title,
+        author: book.author,
+        genreId: book.genreId,
+        totalCopies: 0,
+      },
+    ],
+    [
+      "unknown property",
+      {
+        title: book.title,
+        author: book.author,
+        genreId: book.genreId,
+        totalCopies: 1,
+        extra: true,
+      },
+    ],
   ])("POST /books rejects %s", async (_description, body) => {
     await request(app.getHttpServer()).post("/books").send(body).expect(400);
     expect(booksServiceMock.create).not.toHaveBeenCalled();
