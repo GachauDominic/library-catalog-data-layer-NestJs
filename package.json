@@ -2,11 +2,12 @@
   "name": "library-catalog-api-data-layer",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
   },
   "scripts": {
+    "test:genres": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config jest.config.ts tests/unit/genres.service.test.ts tests/integration/genres.controller.test.ts --runInBand",
     "typecheck": "pnpm exec tsc --noEmit",
     "build": "nest build",
     "start": "node dist/src/main.js",
@@ -40,14 +41,19 @@
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
+    "@jest/globals": "30.5.2",
     "@nestjs/cli": "^12.0.13",
     "@nestjs/schematics": "^12.0.13",
     "@types/bcrypt": "^6.0.0",
+    "@types/jest": "^30.0.0",
     "@types/node": "^26.6.6",
     "@types/passport-jwt": "^4.0.1",
     "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
     "dotenv": "^18.0.10",
+    "jest": "^30.5.2",
     "prisma": "^8.0.0-rc.34",
+    "supertest": "^7.3.2",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3"
   }
