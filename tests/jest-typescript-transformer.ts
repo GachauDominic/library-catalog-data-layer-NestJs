@@ -26,7 +26,7 @@ export function process(
   if (errors?.length) {
     const message = ts.formatDiagnosticsWithColorAndContext(errors, {
       getCanonicalFileName: (fileName) => fileName,
-      getCurrentDirectory: () => globalThis.process.cwd(),
+      getCurrentDirectory: () => ts.sys.getCurrentDirectory(),
       getNewLine: () => "\n",
     });
     throw new Error(message);
