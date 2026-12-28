@@ -32,9 +32,15 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Run unit tests
-        run: pnpm exec jest __tests__/unit --runInBand --coverage=false
+        run: >-
+          pnpm exec jest __tests__/unit/bookings.service.test.ts
+          pnpm exec jest __tests__/unit/books.service.test.ts
+          pnpm exec jest __tests__/unit/borrow-requests.service.test.ts
+          pnpm exec jest __tests__/unit/genres.service.test.ts
+          --runInBand --coverage=false
         env:
           Database_URL: ${{secrets.DATABASE_URL}}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
 
       - name: Run controller integration tests
         run: >-
