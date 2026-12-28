@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { CreateGenreDto } from "./dto/create-genre.dto.js";
 import { UpdateGenreDto } from "./dto/update-genre.dto.js";
@@ -11,15 +8,15 @@ export class GenresService {
   constructor(private readonly prisma: PrismaService) {}
 
   async findAll() {
-    return await this.prisma.client.orm.public.Genre
-      .orderBy((genre) => genre.name.asc())
-      .all();
+    return await this.prisma.client.orm.public.Genre.orderBy((genre) =>
+      genre.name.asc(),
+    ).all();
   }
 
   async findOne(id: string) {
-    const genre = await this.prisma.client.orm.public.Genre
-      .whereUnique({ id })
-      .first();
+    const genre = await this.prisma.client.orm.public.Genre.whereUnique({
+      id,
+    }).first();
     if (!genre) {
       throw new NotFoundException(`Genre ${id} not found`);
     }
@@ -31,9 +28,9 @@ export class GenresService {
   }
 
   async update(id: string, dto: UpdateGenreDto) {
-    const genre = await this.prisma.client.orm.public.Genre
-      .whereUnique({ id })
-      .update({ name: dto.name });
+    const genre = await this.prisma.client.orm.public.Genre.whereUnique({
+      id,
+    }).update({ name: dto.name });
     if (!genre) {
       throw new NotFoundException(`Genre ${id} not found`);
     }
@@ -41,9 +38,9 @@ export class GenresService {
   }
 
   async remove(id: string) {
-    const genre = await this.prisma.client.orm.public.Genre
-      .whereUnique({ id })
-      .delete();
+    const genre = await this.prisma.client.orm.public.Genre.whereUnique({
+      id,
+    }).delete();
     if (!genre) {
       throw new NotFoundException(`Genre ${id} not found`);
     }
