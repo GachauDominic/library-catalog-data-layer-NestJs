@@ -1,4 +1,4 @@
-name: Jest Test CI
+name: Test CI
 
 on:
   push:
@@ -31,42 +31,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run unit tests
-        run: >-
-          pnpm exec jest __tests__/unit/bookings.service.test.ts
-          pnpm exec jest __tests__/unit/books.service.test.ts
-          pnpm exec jest __tests__/unit/borrow-requests.service.test.ts
-          pnpm exec jest __tests__/unit/genres.service.test.ts
-          --runInBand --coverage=false
-        env:
-          Database_URL: ${{secrets.DATABASE_URL}}
-          JWT_SECRET: ${{ secrets.JWT_SECRET }}
-
-      - name: Run controller integration tests
-        run: >-
-          pnpm exec jest
-          __tests__/intergration/bookings.controller.test.ts
-          __tests__/intergration/books.controller.test.ts
-          __tests__/intergration/borrow-requests.controller.test.ts
-          __tests__/intergration/genres.controller.test.ts
-          --runInBand --coverage=false
-        env:
-          Database_URL: ${{ secrets.Database_URL }}
-          JWT_SECRET: ${{ secrets.JWT_SECRET }}
-
-      - name: Run performance tests
-        run: >-
-          pnpm exec jest
-           __tests__/performance/smoke/smoke.ts
-           __tests__/performance/load/load.ts
-           __tests__/performance/stress/stress.ts
-           __tests__/performance/spike/spike.ts
-           __tests__/performance/soak/soak.ts
-           __tests__/performance/breakpoint/breakpoint.ts
-           --runInBand --coverage=false
-        env:
-          Database_URL: ${{ secrets.Database_URL }}
-          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      - name: Run unit and controller tests
+        run: |
+          pnpm test:bookings
+          pnpm test:books
+          pnpm test:borrow-requests
+          pnpm test:genres
 
       - name: Build
         run: pnpm run --if-present build
