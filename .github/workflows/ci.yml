@@ -35,7 +35,7 @@ jobs:
       - name: Build
         run: pnpm build
         env:
-          DATABASE_URL: postgresql://ci:ci@localhost:5432/library-catalog-data-layer
+          DATABASE_URL: ${{secrets.DATABASE_URL}}
           JWT_SECRET: ${{secrets.JWT_SECRET}}
           PORT: 300
           FINE_RATE_PER_DAY: ${{secrets.FINE_RATE_PER_DAY}}

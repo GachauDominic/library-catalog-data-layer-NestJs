@@ -37,6 +37,9 @@ jobs:
           pnpm test:books
           pnpm test:borrow-requests
           pnpm test:genres
+        env:
+          DATABASE_URL: ${{secrets.DATABASE_URL}}
+          JWT_SECRET: ${{secrets.JWT_SECRET}}
 
       - name: Build
         run: pnpm run --if-present build
